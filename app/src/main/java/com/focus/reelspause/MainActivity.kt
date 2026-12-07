@@ -3,6 +3,7 @@ package com.focus.reelspause
 import android.app.Activity
 import android.app.AlertDialog
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -106,7 +107,7 @@ class MainActivity : Activity() {
     companion object {
         fun isServiceEnabled(context: Context, service: Class<out AccessibilityService>): Boolean {
             val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-            return manager.getEnabledAccessibilityServiceList(AccessibilityService.FEEDBACK_ALL_MASK).any { info ->
+            return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK).any { info ->
                 info.resolveInfo.serviceInfo.let { it.packageName == context.packageName && it.name == service.name }
             }
         }
