@@ -39,7 +39,8 @@ class ReelsGuardService : AccessibilityService() {
     }
 
     private fun isReelsScreen(root: AccessibilityNodeInfo): Boolean {
-        var hasReelsLabel = false
+        var hasSelectedReelsTab = false
+        var hasViewerResource = false
         var hasViewerAction = false
         val queue = ArrayDeque<AccessibilityNodeInfo>()
         queue.add(root)
@@ -49,11 +50,12 @@ class ReelsGuardService : AccessibilityService() {
             inspected++
             val text = listOfNotNull(node.text?.toString(), node.contentDescription?.toString()).joinToString(" ").lowercase()
             val resource = node.viewIdResourceName.orEmpty().lowercase()
-            if (text == "reels" || text.contains("reels tab") || resource.contains("clips_viewer") || resource.contains("reel_viewer")) hasReelsLabel = true
+            if ((text == "reels" || text.contains("reels tab")) && node.isSelected) hasSelectedReelsTab = true
+            if (resource.contains("clips_viewer") || resource.contains("reel_viewer")) hasViewerResource = true
             if (text.contains("like") || text.contains("comment") || text.contains("share") || text.contains("audio") || text.contains("follow")) hasViewerAction = true
             for (index in 0 until node.childCount) node.getChild(index)?.let(queue::add)
         }
-        return hasReelsLabel && hasViewerAction
+        return (hasSelectedReelsTab || hasViewerResource) && hasViewerAction
     }
 
     private fun showBlocker() {
