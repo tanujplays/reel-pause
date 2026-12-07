@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Reels Pause</string>
+    <string name="accessibility_service_label">Reels Pause blocker</string>
+    <string name="accessibility_service_description">Looks only at Instagram’s visible screen to recognize Reels and show your focus reminder. Screen content is processed on this device and is never saved or sent anywhere.</string>
+</resources>
