@@ -94,7 +94,7 @@ class MainActivity : Activity() {
         setOnClickListener { action() }
     }
 
-    private fun View.withTop(value: Int): View {
+    private fun <T : View> T.withTop(value: Int): T {
         val params = layoutParams as? LinearLayout.LayoutParams ?: LinearLayout.LayoutParams(-1, -2)
         params.topMargin = dp(value)
         layoutParams = params
