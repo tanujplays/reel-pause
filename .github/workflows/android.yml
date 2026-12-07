@@ -30,3 +30,24 @@ jobs:
         with:
           name: reels-pause-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: reels-pause-debug-apk
+          path: dist
+      - name: Name release APK
+        run: cp dist/app-debug.apk dist/reels-pause.apk
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Reels Pause ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/reels-pause.apk
