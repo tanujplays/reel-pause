@@ -15,10 +15,12 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 
 class MainActivity : Activity() {
     private lateinit var status: TextView
+    private lateinit var blockSwitch: Switch
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +58,19 @@ class MainActivity : Activity() {
 
         status = label("Checking blocker status…", 15, Color.rgb(27, 43, 40), true).withTop(24)
         page.addView(status)
+        blockSwitch = Switch(this).apply {
+            text = "Block Reels"
+            textSize = 17f
+            setTextColor(Color.rgb(27, 43, 40))
+            setPadding(0, dp(12), 0, dp(12))
+            setOnCheckedChangeListener { _, checked ->
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                    .putBoolean(PREF_BLOCK_REELS, checked).apply()
+                updateStatus()
+            }
+        }.withTop(8)
+        page.addView(blockSwitch)
+        page.addView(label("Turn this off whenever you want to use Reels. Turn it back on here to resume blocking. Android Accessibility access must remain enabled for blocking to work.", 14, Color.rgb(81, 98, 92), false).withTop(2))
         page.addView(actionButton("Enable Reels blocker") {
             AlertDialog.Builder(this)
                 .setTitle("Allow Reels Pause to recognize Reels?")
@@ -74,8 +89,15 @@ class MainActivity : Activity() {
 
     private fun updateStatus() {
         val active = isServiceEnabled(this, ReelsGuardService::class.java)
-        status.text = if (active) "●  Blocker is on" else "○  Blocker is off"
-        status.setTextColor(if (active) Color.rgb(23, 125, 114) else Color.rgb(145, 101, 48))
+        val blocking = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getBoolean(PREF_BLOCK_REELS, true)
+        blockSwitch.isChecked = blocking
+        blockSwitch.isEnabled = active
+        status.text = when {
+            !active -> "○  Accessibility access is off"
+            blocking -> "●  Reels blocking is on"
+            else -> "○  Reels blocking is paused"
+        }
+        status.setTextColor(if (active && blocking) Color.rgb(23, 125, 114) else Color.rgb(145, 101, 48))
     }
 
     private fun label(text: String, size: Int, color: Int, bold: Boolean) = TextView(this).apply {
@@ -105,6 +127,9 @@ class MainActivity : Activity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        const val PREFS_NAME = "reels_pause_settings"
+        const val PREF_BLOCK_REELS = "block_reels"
+
         fun isServiceEnabled(context: Context, service: Class<out AccessibilityService>): Boolean {
             val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
             return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK).any { info ->

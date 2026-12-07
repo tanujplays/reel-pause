@@ -19,9 +19,10 @@ Instagram can change its interface at any time, so screen detection is heuristic
 1. Build and install the debug APK (see below), or open the project in Android Studio.
 2. Open Reels Pause and tap **Enable Reels blocker**.
 3. In Android Accessibility settings, select **Reels Pause blocker** and enable it. Review Android's system disclosure and confirm.
-4. Open Instagram and navigate to Reels to try the reminder.
+4. Return to Reels Pause and use the **Block Reels** switch to turn blocking on or pause it whenever you like.
+5. Open Instagram and navigate to Reels to try the reminder.
 
-The service is opt-in and only listens to events from `com.instagram.android`. Turn it off any time in Android Accessibility settings.
+The service is opt-in and only listens to events from `com.instagram.android`. Use the in-app **Block Reels** switch to pause or resume blocking. To stop Accessibility access entirely, turn the service off in Android Accessibility settings.
 
 ## Build
 

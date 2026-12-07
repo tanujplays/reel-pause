@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.content.SharedPreferences
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.WindowManager
@@ -18,13 +19,22 @@ class ReelsGuardService : AccessibilityService() {
     private var windowManager: WindowManager? = null
     private var blockerView: LinearLayout? = null
     private var suppressUntil = 0L
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == MainActivity.PREF_BLOCK_REELS && !isBlockingEnabled()) hideBlocker()
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(settingsListener)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (!isBlockingEnabled()) {
+            hideBlocker()
+            return
+        }
         if (event == null || event.packageName?.toString() != INSTAGRAM_PACKAGE) {
             hideBlocker()
             return
@@ -116,11 +126,16 @@ class ReelsGuardService : AccessibilityService() {
     override fun onInterrupt() = hideBlocker()
 
     override fun onDestroy() {
+        getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE)
+            .unregisterOnSharedPreferenceChangeListener(settingsListener)
         hideBlocker()
         super.onDestroy()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun isBlockingEnabled(): Boolean = getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE)
+        .getBoolean(MainActivity.PREF_BLOCK_REELS, true)
 
     companion object {
         private const val INSTAGRAM_PACKAGE = "com.instagram.android"
